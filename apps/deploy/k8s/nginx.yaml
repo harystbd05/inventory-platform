@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: nginx-conf, namespace: inventory }
+data:
+  nginx.conf: |
+    events {}
+    http {
+      upstream inventory_upstream { server inventory-service:8080; }
+      server {
+        listen 80;
+        location /api/ { proxy_pass http://inventory_upstream; }
+        location /healthz { return 200 "ok"; }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: nginx, namespace: inventory }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: nginx } }
+  template:
+    metadata: { labels: { app: nginx } }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+          ports: [{ containerPort: 80 }]
+      volumes:
+        - name: conf
+          configMap: { name: nginx-conf }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: nginx, namespace: inventory }
+spec:
+  selector: { app: nginx }
+  ports: [{ port: 80, targetPort: 80 }]
+  type: ClusterIP

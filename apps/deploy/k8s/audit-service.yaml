@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: audit-service, namespace: inventory }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: audit-service } }
+  template:
+    metadata: { labels: { app: audit-service } }
+    spec:
+      containers:
+        - name: audit-service
+          image: your-registry/audit-service:dev
+          env:
+            - name: POSTGRES_URL
+              value: "postgresql://postgres:postgres@postgres:5432/inventory?sslmode=disable"
+            - name: KAFKA_BROKERS
+              value: "kafka:9092"
+            - name: KAFKA_TOPIC
+              value: "inventory.events"
+          ports: [{ containerPort: 8081 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: audit-service, namespace: inventory }
+spec:
+  selector: { app: audit-service }
+  ports: [{ port: 8081, targetPort: 8081 }]

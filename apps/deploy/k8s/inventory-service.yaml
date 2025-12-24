@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: inventory-service, namespace: inventory }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: inventory-service } }
+  template:
+    metadata: { labels: { app: inventory-service } }
+    spec:
+      containers:
+        - name: inventory-service
+          image: your-registry/inventory-service:dev
+          env:
+            - name: POSTGRES_URL
+              value: "postgresql://postgres:postgres@postgres:5432/inventory?sslmode=disable"
+            - name: KAFKA_BROKERS
+              value: "kafka:9092"
+            - name: KAFKA_TOPIC
+              value: "inventory.events"
+          ports: [{ containerPort: 8080 }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: inventory-service, namespace: inventory }
+spec:
+  selector: { app: inventory-service }
+  ports: [{ port: 8080, targetPort: 8080 }]

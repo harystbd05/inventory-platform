@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: prometheus-conf, namespace: inventory }
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 5s
+    scrape_configs:
+      - job_name: inventory-service
+        metrics_path: /metrics
+        static_configs:
+          - targets: ['inventory-service:8080']
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: prometheus, namespace: inventory }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: prometheus } }
+  template:
+    metadata: { labels: { app: prometheus } }
+    spec:
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v2.54.1
+          args: ["--config.file=/etc/prometheus/prometheus.yml"]
+          ports: [{ containerPort: 9090 }]
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/prometheus
+      volumes:
+        - name: conf
+          configMap: { name: prometheus-conf }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: prometheus, namespace: inventory }
+spec:
+  selector: { app: prometheus }
+  ports: [{ port: 9090, targetPort: 9090 }]

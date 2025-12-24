@@ -1,0 +1,10 @@
+✅ Postgres - Jalan di port 5433
+✅ Kafka - Jalan di port 9094
+✅ Inventory Service - Jalan di port 8080
+✅ Audit Service - Jalan di port 8081
+✅ Database Migration - Table sudah dibuat
+✅ Kafka Integration - Event berhasil dikirim dan diterima
+✅ Data Flow - Inventory → Kafka → Audit Log ✅
+
+Grafana: http://localhost:3000 (admin/admin)
+Prometheus: http://localhost:9090
